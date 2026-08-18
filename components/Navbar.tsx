@@ -73,22 +73,41 @@ const renderMenuIcon = (icon_type: string, icon_value: string, size = 16): React
   return null
 }
 
-export default function Navbar() {
+type InitialSetting = { key: string; value: string | null }
+
+export default function Navbar({
+  initialSettings = [],
+  initialMenuCats = [],
+}: {
+  initialSettings?: InitialSetting[]
+  initialMenuCats?: MenuCat[]
+}) {
+  const initial = (key: string, fallback = '') =>
+    initialSettings.find(s => s.key === key)?.value ?? fallback
+
+  const initialBuiltGroupes = buildGroupes(initialMenuCats)
+
   const count = useCart(s => s.count())
   const [mounted, setMounted] = useState(false)
-  const [isOpen, setIsOpen] = useState(false)
-  const [siteName, setSiteName] = useState('Abou Joudia')
-  const [siteBaseline, setSiteBaseline] = useState('')
-  const [siteLogo, setSiteLogo] = useState<string | null>(null)
-  const [menuPlaceholder, setMenuPlaceholder] = useState("Qu'est-ce qui te fait envie ?")
-  const [menuPlaceholderIcon, setMenuPlaceholderIcon] = useState('')
-  const [menuPlaceholderIconType, setMenuPlaceholderIconType] = useState<'builtin' | 'custom'>('builtin')
-  const [menuPlaceholderBuiltinIcon, setMenuPlaceholderBuiltinIcon] = useState('Coffee')
+  const [isOpen, setIsOpen] = useState(initial('status') === 'open')
+  const [siteName, setSiteName] = useState(initial('site_name', 'Abou Joudia'))
+  const [siteBaseline, setSiteBaseline] = useState(initial('site_baseline'))
+  const [siteLogo, setSiteLogo] = useState<string | null>(initial('site_logo') || '')
+  const [menuPlaceholder, setMenuPlaceholder] = useState(initial('menu_placeholder', "Qu'est-ce qui te fait envie ?"))
+  const [menuPlaceholderIcon, setMenuPlaceholderIcon] = useState(initial('menu_placeholder_icon'))
+  const [menuPlaceholderIconType, setMenuPlaceholderIconType] = useState<'builtin' | 'custom'>(
+    initial('menu_placeholder_icon_type', 'builtin') as 'builtin' | 'custom'
+  )
+  const [menuPlaceholderBuiltinIcon, setMenuPlaceholderBuiltinIcon] = useState(
+    initial('menu_placeholder_builtin_icon', 'Coffee')
+  )
   const { activeGroupe, activeSous, hasSelected, setGroupe, setHasSelected } = useCatalogue()
   const pathname = usePathname()
   const isHome = pathname === '/'
   const [openDropdown, setOpenDropdown] = useState(false)
-  const [groupes, setGroupes] = useState<GroupeItem[]>(GROUPES)
+  const [groupes, setGroupes] = useState<GroupeItem[]>(
+    initialBuiltGroupes.length > 0 ? initialBuiltGroupes : GROUPES
+  )
   const dropRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {

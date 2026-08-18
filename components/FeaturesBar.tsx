@@ -75,9 +75,34 @@ function Icon({ name }: { name: string }) {
   }
 }
 
-export default function FeaturesBar({ alwaysShow = false }: { alwaysShow?: boolean }) {
+type InitialSetting = { key: string; value: string | null }
+
+function featuresFromSettings(settings: InitialSetting[]): Feature[] {
+  const parsed = DEFAULTS.map((d, i) => {
+    const row = settings.find(s => s.key === `feature_${i + 1}`)
+    if (!row?.value) return d
+    try { return JSON.parse(row.value) as Feature } catch { return d }
+  })
+
+  const activeFlags = [1, 2, 3].map(i => {
+    const row = settings.find(s => s.key === `feature_${i}_active`)
+    return row ? row.value !== 'false' : true
+  })
+
+  return parsed.filter((_, i) => activeFlags[i])
+}
+
+export default function FeaturesBar({
+  alwaysShow = false,
+  initialSettings = [],
+}: {
+  alwaysShow?: boolean
+  initialSettings?: InitialSetting[]
+}) {
   const { hasSelected } = useCatalogue()
-  const [features, setFeatures] = useState<Feature[]>(DEFAULTS)
+  const [features, setFeatures] = useState<Feature[]>(
+    () => featuresFromSettings(initialSettings)
+  )
   const supabase = createClient()
 
   useEffect(() => {

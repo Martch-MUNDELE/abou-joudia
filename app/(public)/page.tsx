@@ -15,7 +15,7 @@ export default async function HomePage() {
   const supabase = await createClient()
   const [{ data: products }, { data: settings }, { data: menuCats }, { data: stockSetting }] = await Promise.all([
     supabase.from('products').select('*').eq('active', true).order('name'),
-    supabase.from('settings').select('*').eq('key', 'status'),
+    supabase.from('settings').select('key, value'),
     supabase.from('menu_categories').select('id, slug, name, parent_id, display_order, active, level, is_visible').order('display_order'),
     supabase.from('settings').select('value').eq('key', 'stock_enabled').single(),
   ])
@@ -42,7 +42,13 @@ export default async function HomePage() {
       {isOpen && <PopularCard fallback={<FeaturedCard />} />}
 
       {/* 3 ARGUMENTS */}
-      {isOpen && <FeaturesBar />}
+      {isOpen && (
+        <FeaturesBar
+          initialSettings={
+            (settings as { key: string; value: string | null }[]) || []
+          }
+        />
+      )}
 
       {/* CATALOGUE avec sous-menus */}
       {isOpen && <CatalogueClient products={visibleProducts} isOpen={isOpen} groupes={menuGroupes.length > 0 ? menuGroupes : undefined} />}
