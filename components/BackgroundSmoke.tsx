@@ -6,15 +6,24 @@ import { usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import SmokeEffect from '@/components/SmokeEffect'
 
-export default function BackgroundSmoke() {
-  const [heroImage, setHeroImage] = useState('')
-  const [backgroundImage, setBackgroundImage] = useState('/background-home.jpg')
-  const [bgImageActive, setBgImageActive] = useState('true')
-  const [bgType, setBgType] = useState('color')
-  const [bgColor, setBgColor] = useState('#0A0804')
-  const [bgGradStart, setBgGradStart] = useState('#0A0804')
-  const [bgGradEnd, setBgGradEnd] = useState('#1a0a02')
-  const [bgGradDir, setBgGradDir] = useState('to bottom')
+type InitialSetting = { key: string; value: string | null }
+
+export default function BackgroundSmoke({
+  initialSettings = [],
+}: {
+  initialSettings?: InitialSetting[]
+}) {
+  const initial = (key: string, fallback = '') =>
+    initialSettings.find(s => s.key === key)?.value ?? fallback
+
+  const [heroImage, setHeroImage] = useState(initial('hero_image'))
+  const [backgroundImage, setBackgroundImage] = useState(initial('background_image', '/background-home.jpg'))
+  const [bgImageActive, setBgImageActive] = useState(initial('background_image_active', 'true'))
+  const [bgType, setBgType] = useState(initial('background_type', 'color'))
+  const [bgColor, setBgColor] = useState(initial('background_color', '#0A0804'))
+  const [bgGradStart, setBgGradStart] = useState(initial('background_gradient_start', '#0A0804'))
+  const [bgGradEnd, setBgGradEnd] = useState(initial('background_gradient_end', '#1a0a02'))
+  const [bgGradDir, setBgGradDir] = useState(initial('background_gradient_dir', 'to bottom'))
   const pathname = usePathname()
   const showBg = pathname === '/'
 

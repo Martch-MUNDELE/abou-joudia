@@ -5,13 +5,24 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
-export default function FooterHero() {
+type InitialSetting = { key: string; value: string | null }
+
+export default function FooterHero({
+  initialSettings = [],
+}: {
+  initialSettings?: InitialSetting[]
+}) {
+  const initial = (key: string, fallback = '') =>
+    initialSettings.find(s => s.key === key)?.value ?? fallback
+
   const pathname = usePathname()
   const supabase = createClient()
-  const [line1, setLine1] = useState('Saveurs du')
-  const [line2, setLine2] = useState('Souss.')
-  const [subtitle, setSubtitle] = useState('Livrées chez toi.')
-  const [description, setDescription] = useState('Sandwichs maison, salades fraîches et boissons du terroir.')
+  const [line1, setLine1] = useState(initial('footer_line1', 'Saveurs du'))
+  const [line2, setLine2] = useState(initial('footer_line2', 'Souss.'))
+  const [subtitle, setSubtitle] = useState(initial('footer_subtitle', 'Livrées chez toi.'))
+  const [description, setDescription] = useState(
+    initial('footer_description', 'Sandwichs maison, salades fraîches et boissons du terroir.')
+  )
 
   useEffect(() => {
     supabase.from('settings').select('key, value')
